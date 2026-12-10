@@ -93,16 +93,20 @@ The commands below use the `x86_64` file name and assume your browser saves down
 
 ### Check for an Earlier Install
 
-If Dasher might already be installed as a Flatpak on this computer, check before you install it again. From version 6.0.4 the Flatpak is called `at.dasher.Dasher`. Up to 6.0.3 it was called `org.alternativeinterface.dasher`. Check for both names:
+If Dasher might already be installed as a Flatpak on this computer, check before you install it again. From version 6.0.4 the Flatpak is called `at.dasher.Dasher`. Up to 6.0.3 it was called `org.alternativeinterface.dasher`. Check for the old name first:
 
 ```bash
-flatpak info at.dasher.Dasher
 flatpak info org.alternativeinterface.dasher
 ```
 
-- An error that ends in `not installed` from both commands means there is no earlier install. Go on to [Install the Flatpak](#install-the-flatpak).
-- If the second command prints details, you have 6.0.3 or an earlier release under the old name. Note what its `Installation` line says, then follow [Move from 6.0.3 or Earlier](#move-from-603-or-earlier).
-- If only the first command prints details, look at its `Installation` line:
+If this prints details instead of an error, you have 6.0.3 or an earlier release under the old name. Note what its `Installation` line says, then follow [Move from 6.0.3 or Earlier](#move-from-603-or-earlier). An error that ends in `not installed` means the old one is not there, so check for the new name:
+
+```bash
+flatpak info at.dasher.Dasher
+```
+
+- An error that ends in `not installed` here as well means there is no earlier install. Go on to [Install the Flatpak](#install-the-flatpak).
+- If it prints details, look at the `Installation` line:
   - `Installation: user` means Dasher is installed for your account only, which is what this page uses. Go to [Update the Flatpak](#update-the-flatpak).
   - `Installation: system` means Dasher is installed system-wide, for everyone who uses this computer. The commands on this page use `--user`, so they would add a second copy for your account and leave the system-wide one in place.
 
@@ -138,13 +142,15 @@ What to expect:
 
 If the install stops with `requires the runtime org.gnome.Platform ... which was not found`, Flathub is not set up for your user account. Run the command in step 2, then repeat step 3.
 
-The [Dasher-GTK README](https://github.com/dasher-project/Dasher-GTK#install) installs the GNOME runtime by name first (`flatpak install flathub org.gnome.Platform//` and the version number), then the bundle with `--user` as here. That works too, also when the runtime ends up installed system-wide. Step 2 above lets Flatpak choose the runtime version that matches the bundle, and makes it easier to [clean up old runtimes](#clean-up-old-runtimes) later.
+The [Dasher-GTK README](https://github.com/dasher-project/Dasher-GTK#install) gives the same two commands.
 
 ### Move from 6.0.3 or Earlier
 
 From 6.0.4 the Flatpak has a new name: `at.dasher.Dasher` instead of `org.alternativeinterface.dasher`. Flatpak treats the two names as different apps. The new Dasher installs next to the old one instead of replacing it, and it starts with default settings unless you copy yours over. You only have to do this once:
 
-1. Install the new Dasher as described in [Install the Flatpak](#install-the-flatpak), but do not start it yet. If the old Dasher's `Installation` line says `system` and you want to keep Dasher system-wide, type `--system` in place of `--user` there.
+1. Delete any old `Dasher-x86_64.flatpak` from your `Downloads` folder, so that the new download is not saved under a different name such as `Dasher-x86_64(1).flatpak`. Then install the new Dasher as described in [Install the Flatpak](#install-the-flatpak), but do not start it yet. If the old Dasher's `Installation` line says `system` and you want to keep Dasher system-wide, type `--system` in place of `--user` there.
+
+   If the install answers `This version of org.alternativeinterface.dasher is already installed`, the file you installed was the old release: delete it, download the bundle again and repeat this step. If `flatpak info at.dasher.Dasher` already prints details, the new Dasher is installed and you can skip this step.
 
 2. Close Dasher if it is running, then copy your settings to the new name:
 
@@ -154,7 +160,9 @@ From 6.0.4 the Flatpak has a new name: `at.dasher.Dasher` instead of `org.altern
      cp -a config data ~/.var/app/at.dasher.Dasher/
    ```
 
-   This prints nothing when it works. If `mkdir` answers `File exists`, the new Dasher has already been started. Close it, move its folder out of the way with `mv ~/.var/app/at.dasher.Dasher ~/dasher-default-settings`, and run the command again.
+   This prints nothing when it works.
+   - If `mkdir` answers `File exists`, the new Dasher has already been started. Close it, move its folder out of the way with `mv ~/.var/app/at.dasher.Dasher ~/dasher-new-settings`, and run the command again. The moved folder holds the settings of the new Dasher from before the copy. You can delete it once you are happy with the result.
+   - If `cd` answers `No such file or directory`, the old Dasher was never started in your account, so there are no settings to copy.
 
 3. If you changed the old Dasher's permissions, with Flatseal or `flatpak override`, make the same changes for `at.dasher.Dasher`.
 
@@ -166,13 +174,15 @@ From 6.0.4 the Flatpak has a new name: `at.dasher.Dasher` instead of `org.altern
 
    Use the terminal for now. Until the old one is removed, both are called **Dasher** in the application menu and look the same.
 
+   If Dasher does not start, or your settings are missing, stop here and do not go on to step 5. The old Dasher still works in the meantime.
+
 5. Remove the old Dasher:
 
    ```bash
    flatpak uninstall --user org.alternativeinterface.dasher
    ```
 
-   If its `Installation` line said `system`, type `--system` in place of `--user`, and do it only after everyone who uses Dasher on this computer has copied their settings. Flatpak may ask for an administrator password.
+   If its `Installation` line said `system`, type `--system` in place of `--user`. Flatpak may ask for an administrator password. If other people use Dasher on this computer, each of them runs step 2 in their own account before starting the new Dasher. That still works after the old Dasher is removed, because removing it leaves everyone's settings folder in place.
 
 Your list of pronunciation exceptions and any downloaded voices are in `~/.rust-tts-wrapper/` in your home folder. Both names use that folder, so there is nothing to copy for those.
 
@@ -261,7 +271,7 @@ flatpak uninstall org.gnome.Platform//48
 
 If Flatpak answers with `applications using the runtime` and asks `Really remove?`, an app still needs it: answer `n`.
 
-Flatpak also keeps a placeholder remote for a bundle install. It is disabled and has no address, and it is removed when you uninstall Dasher. It is normally called `dasher-origin`. If an earlier install attempt did not finish (for example, it stopped because the runtime was not found), that attempt can leave its own `dasher-origin` behind, and the install that worked then uses `dasher1-origin`, `dasher2-origin` and so on. `flatpak remotes --show-disabled` lists them all.
+Flatpak also keeps a placeholder remote for a bundle install. It is disabled and has no address, and it is removed when you uninstall Dasher. It is normally called `dasher-origin`. If an earlier install attempt did not finish (for example, it stopped because the runtime was not found), that attempt can leave its own `dasher-origin` behind, and the install that worked then uses `dasher1-origin`, `dasher2-origin` and so on. The same happens if Dasher under its old name was still installed when you installed the new one. `flatpak remotes --show-disabled` lists them all.
 
 Spare placeholders are harmless, and you can leave them alone. If you want to remove one, first find out which placeholder Dasher uses. It is on the `Origin` line of:
 
@@ -293,7 +303,7 @@ Flatpak asks `Delete data for at.dasher.Dasher?` before it removes `~/.var/app/a
 
 For 6.0.3 and earlier, type `org.alternativeinterface.dasher` in place of `at.dasher.Dasher` in these commands.
 
-If Flatpak answers `No installed refs found` although Dasher is on your computer, it was installed system-wide: type `--system` in place of `--user`.
+If Flatpak answers `No installed refs found` although Dasher is on your computer, either it is 6.0.3 or earlier (use the old name) or it was installed system-wide (type `--system` in place of `--user`).
 
 Neither command removes `~/.rust-tts-wrapper/`, a hidden folder in your home folder. Dasher keeps your list of pronunciation exceptions there (`pronunciations.txt`), and any downloaded voices (in the `sherpaonnx` folder inside it). The AppImage uses the same folder, so keep it if you still use the AppImage. To delete it:
 
