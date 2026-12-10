@@ -209,6 +209,8 @@ flatpak info at.dasher.Dasher
 
 An error that ends in `not installed` means you have 6.0.3 or earlier under its old name, or no Flatpak install at all: see [Check for an Earlier Install](#check-for-an-earlier-install). Otherwise, compare the `Version` line with the [latest release](https://github.com/dasher-project/Dasher-GTK/releases/latest). The `Installation` line should say `user`. If it says `system`, read [Check for an Earlier Install](#check-for-an-earlier-install) before you update.
 
+> **Updating from 6.0.3 or earlier?** The Flatpak's name changed in 6.0.4, so the steps below add the new Dasher next to the old one instead of replacing it. Follow [Move from 6.0.3 or Earlier](#move-from-603-or-earlier) instead.
+
 To update:
 
 1. Delete the old `Dasher-x86_64.flatpak` from your `Downloads` folder, so that the new download is not saved under a different name such as `Dasher-x86_64(1).flatpak`.
